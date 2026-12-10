@@ -14,20 +14,23 @@ use Consolidation\AnnotatedCommand\Hooks\HookManager;
 use Drush\Attributes as Cli;
 use Drush\Commands\DrushCommands;
 use Drush\Drush;
+use League\Container\Container;
 use League\Container\ContainerAwareInterface;
 use League\Container\ContainerAwareTrait;
+use League\Container\DefinitionContainerInterface;
 use Psr\Log\LoggerAwareInterface;
+use Robo\Collection\CollectionBuilder;
 use Robo\Contract\BuilderAwareInterface;
 use Robo\Contract\ConfigAwareInterface;
-use Robo\Contract\IOAwareInterface;
 use Robo\LoadAllTasks;
+use Robo\Robo;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
 /**
  * A Base Drush command.
  */
-class BaseDrushCommands extends DrushCommands implements ConfigAwareInterface, LoggerAwareInterface, BuilderAwareInterface, IOAwareInterface, ContainerAwareInterface {
+class BaseDrushCommands extends DrushCommands implements ConfigAwareInterface, LoggerAwareInterface, BuilderAwareInterface, ContainerAwareInterface {
 
   use ContainerAwareTrait;
   use LoadAllTasks;
@@ -35,6 +38,32 @@ class BaseDrushCommands extends DrushCommands implements ConfigAwareInterface, L
   use LoadTasks;
   use IO;
   use SiteUriTrait;
+
+  /**
+   * Creates commands before Drupal is bootstrapped.
+   *
+   * Drush 14 no longer provides Robo's container and collection builder.
+   */
+  public static function createEarly(DefinitionContainerInterface $container): static {
+    $command = new static();
+    $command->setContainer($container);
+    $command->setConfig($container->get('config'));
+
+    $task_container = $container;
+    if (!$container->has('collectionBuilder')) {
+      $task_container = new Container();
+      Robo::configureContainer(
+        $task_container,
+        Robo::createDefaultApplication(),
+        $command->getConfig(),
+        $container->get('input'),
+        $container->get('output'),
+      );
+      Robo::finalizeContainer($task_container);
+    }
+    $command->setBuilder(CollectionBuilder::create($task_container, $command));
+    return $command;
+  }
 
   /**
    * {@inheritdoc}

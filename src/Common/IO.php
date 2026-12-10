@@ -3,6 +3,7 @@
 namespace Acquia\Drupal\RecommendedSettings\Common;
 
 use Symfony\Component\Console\Helper\Table;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
@@ -21,7 +22,9 @@ trait IO {
    *   The text to write.
    */
   protected function say($text): void {
-    $this->writeln($text);
+    // PHPUnit also defines output(), with a different return type.
+    $output = ($this->output() instanceof OutputInterface) ? $this->output() : $this->getOutput();
+    $output->writeln($text);
   }
 
   /**
@@ -36,7 +39,15 @@ trait IO {
    */
   protected function yell($text, $length = 40, $color = 'green'): void {
     $format = "<fg=white;bg=$color;options=bold>%s</fg=white;bg=$color;options=bold>";
-    $this->formattedOutput($text, $length, $format);
+    $lines = explode("\n", trim($text, "\n"));
+    $length = max($length, max(array_map('strlen', $lines)));
+    $padding = str_repeat(' ', $length + 2);
+    $this->say(sprintf($format, $padding));
+    foreach ($lines as $line) {
+      $line = str_pad($line, $length, ' ', STR_PAD_BOTH);
+      $this->say(sprintf($format, " $line "));
+    }
+    $this->say(sprintf($format, $padding));
   }
 
   /**
@@ -114,6 +125,13 @@ trait IO {
       return $answer;
     });
     return $this->doAsk($question);
+  }
+
+  /**
+   * Asks a question without depending on Drush's former Robo IO trait.
+   */
+  protected function doAsk(Question $question): mixed {
+    return (new QuestionHelper())->ask($this->input(), $this->output(), $question);
   }
 
   /**

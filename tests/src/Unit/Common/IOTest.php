@@ -165,31 +165,24 @@ class IOTest extends TestCase {
     ];
     $this->printArrayAsTable($input);
 
-    $header = "+--+--+";
     $this->assertEquals([
-      $header,
-      "|<info> Property </info>|<info> Value </info>|",
-      $header,
-      "| acquia_cms_common.version | 1.0.0 |",
-      "| acquia_cms_common.status | enabled |",
-      "| acquia_connector.version | 4.0.0 |",
-      "| acquia_connector.status | enabled |",
-      $header,
-    ], $this->print);
+      ["Property", "Value"],
+      ["acquia_cms_common.version", "1.0.0"],
+      ["acquia_cms_common.status", "enabled"],
+      ["acquia_connector.version", "4.0.0"],
+      ["acquia_connector.status", "enabled"],
+    ], $this->tableRows());
 
     // Clear the print messages.
     $this->print = [];
     $this->printArrayAsTable($input, ["Modules", "Property"]);
     $this->assertEquals([
-      $header,
-      "|<info> Modules </info>|<info> Property </info>|",
-      $header,
-      "| acquia_cms_common.version | 1.0.0 |",
-      "| acquia_cms_common.status | enabled |",
-      "| acquia_connector.version | 4.0.0 |",
-      "| acquia_connector.status | enabled |",
-      $header,
-    ], $this->print);
+      ["Modules", "Property"],
+      ["acquia_cms_common.version", "1.0.0"],
+      ["acquia_cms_common.status", "enabled"],
+      ["acquia_connector.version", "4.0.0"],
+      ["acquia_connector.status", "enabled"],
+    ], $this->tableRows());
   }
 
   /**
@@ -202,15 +195,11 @@ class IOTest extends TestCase {
         "status" => "enabled",
       ],
     ]);
-    $header = "+--+--+";
     $this->assertEquals([
-      $header,
-      "|<info> Property </info>|<info> Value </info>|",
-      $header,
-      "| acquia_cms_common.version | 1.0.0 |",
-      "| acquia_cms_common.status | enabled |",
-      $header,
-    ], $this->print);
+      ["Property", "Value"],
+      ["acquia_cms_common.version", "1.0.0"],
+      ["acquia_cms_common.status", "enabled"],
+    ], $this->tableRows());
 
     // Clear print messages.
     $this->print = [];
@@ -220,15 +209,28 @@ class IOTest extends TestCase {
         "status" => "enabled",
       ],
     ], "drupal");
+    $this->assertSame("<comment>Configuration for drupal:</comment>", $this->print[0]);
     $this->assertEquals([
-      "<comment>Configuration for drupal:</comment>",
-      $header,
-      "|<info> Property </info>|<info> Value </info>|",
-      $header,
-      "| drupal.acquia_cms_common.version | 1.0.0 |",
-      "| drupal.acquia_cms_common.status | enabled |",
-      $header,
-    ], $this->print);
+      ["Property", "Value"],
+      ["drupal.acquia_cms_common.version", "1.0.0"],
+      ["drupal.acquia_cms_common.status", "enabled"],
+    ], $this->tableRows());
+  }
+
+  /**
+   * Extracts table cells independently of Symfony's column padding.
+   *
+   * @return array<array<string>>
+   *   The rendered headers and data rows.
+   */
+  private function tableRows(): array {
+    $rows = [];
+    foreach ($this->print as $line) {
+      if (str_starts_with($line, '|')) {
+        $rows[] = array_map('trim', explode('|', trim(strip_tags($line), '|')));
+      }
+    }
+    return $rows;
   }
 
   /**
