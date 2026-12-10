@@ -149,7 +149,6 @@ abstract class FunctionalTestBase extends TestCase {
   protected function getReflectionMethod(string $class, string $method): \ReflectionMethod {
     $class = $this->getReflectionClass($class);
     $method = $class->getMethod($method);
-    $method->setAccessible(TRUE);
     return $method;
   }
 
@@ -166,7 +165,6 @@ abstract class FunctionalTestBase extends TestCase {
   protected function getReflectionProperty(string $class, string $property): \ReflectionProperty {
     $class = $this->getReflectionClass($class);
     $property = $class->getProperty($property);
-    $property->setAccessible(TRUE);
     return $property;
   }
 

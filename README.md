@@ -12,6 +12,11 @@ It allows your websites to be easily installed in both Acquia Cloud IDE & local
 and deployable on Acquia Cloud.
 
 ## Installation
+
+PHP 8.1 or newer is supported. Composer selects a compatible version of Drush
+12, 13, or 14 for the installed PHP and Drupal versions. Drush 14 requires
+PHP 8.4 or newer; PHP 8.1 projects can continue using Drush 12.
+
 ### Install using Composer
 
 ```
@@ -51,6 +56,19 @@ added to them, and even skip files you do not want.
 
 > **To learn more about customizing operations, including advanced usage, schema details, and more examples, see [docs/how-to-use-operations.md](docs/how-to-use-operations.md).**
 
+
+## Compatibility tests
+
+CI tests PHP 8.1 with Drush 12, PHP 8.3 with Drush 13, and PHP 8.5 with
+Drush 13 and 14. It installs the Composer plugins and exercises settings file
+operations and command initialization, including hash-salt generation.
+
+Run the Drush 14 checks locally on PHP 8.4 or newer:
+
+```bash
+composer update --with='drush/drush:^14' --with='phpunit/phpunit:^11'
+php -d zend.assertions=1 vendor/bin/phpunit
+```
 
 # License
 
